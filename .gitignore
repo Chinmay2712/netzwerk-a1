@@ -1,0 +1,5 @@
+# never commit book material
+*.mp3
+*.pdf
+*.zip
+book-audio/
