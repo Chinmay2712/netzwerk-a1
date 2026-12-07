@@ -22,6 +22,8 @@ const routes = {
 };
 function route() {
   stopAll();
+  document.onkeydown = null;
+  inLesson = false;
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
   document.body.classList.toggle('in-lesson', name === 'lesson' || name === 'review');
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active',
