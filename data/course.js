@@ -1,11 +1,11 @@
 import { ch01 } from './ch01.js';
 import { ch02 } from './ch02.js';
+import { ch03 } from './ch03.js';
 
-export const UNITS = [ch01, ch02];
+export const UNITS = [ch01, ch02, ch03];
 
 // Chapters not built yet (shown greyed out on the home screen).
 export const PLANNED = [
-  { n: 3, title: 'In Hamburg', sub: 'Orte, Verkehrsmittel, Wege, Monate und Jahreszeiten' },
   { n: 'P1', title: 'Plattform 1', sub: 'Wiederholung Kapitel 1–3' },
   { n: 4, title: 'Kapitel 4', sub: '' },
   { n: 5, title: 'Kapitel 5', sub: '' },
