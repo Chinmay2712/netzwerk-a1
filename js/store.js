@@ -11,7 +11,7 @@ function blank() {
     daily: { date: null, xp: 0 },
     lessons: {},          // id -> { best, done, at }
     srs: {},              // wordId -> { box, due, at }
-    settings: { goal: 30, rate: 0.9, speaking: true, listening: true },
+    settings: { goal: 30, rate: 0.9, speaking: true, listening: true, lang: 'en' },
     updatedAt: 0,
   };
 }

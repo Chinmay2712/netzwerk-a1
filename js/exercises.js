@@ -1,6 +1,7 @@
 // Exercise renderers. Each returns { check(): {ok, answer, note} | null, ready(): bool }.
 import { say, canSpeak, canRecognize, listen, makePlayer } from './audio.js';
 import { state } from './store.js';
+import { t } from './i18n.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -33,8 +34,8 @@ export function compare(input, answers) {
 function sayButtons(text) {
   if (!canSpeak || !text) return '';
   return `<div class="row" style="gap:8px;margin-bottom:6px">
-    <button type="button" class="speak-btn" data-say="${esc(text)}">🔊 Anhören</button>
-    <button type="button" class="speak-btn slow" data-say-slow="${esc(text)}">🐢 Langsam</button></div>`;
+    <button type="button" class="speak-btn" data-say="${esc(text)}">${t('listen_btn')}</button>
+    <button type="button" class="speak-btn slow" data-say-slow="${esc(text)}">${t('slow_btn')}</button></div>`;
 }
 function wireSay(root) {
   root.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
@@ -69,7 +70,7 @@ const fmtPrompt = t => t == null ? '' : esc(t).replace(/___/g, '<span class="bla
 const R = {};
 
 R.info = (ex, el) => {
-  el.innerHTML = `<div class="q-label">Tipp</div><p class="q">${esc(ex.title)}</p>
+  el.innerHTML = `<div class="q-label">${t('lbl_tip')}</div><p class="q">${esc(ex.title)}</p>
     <div class="info-card">${ex.html}</div>`;
   wireSay(el);
   return { ready: () => true, check: () => ({ ok: true, info: true }) };
@@ -77,7 +78,7 @@ R.info = (ex, el) => {
 
 R.mc = (ex, el) => {
   const order = shuffle(ex.opts.map((o, i) => i));
-  el.innerHTML = header(ex, ex.label || 'Wähle die richtige Antwort') +
+  el.innerHTML = header(ex, ex.label || t('lbl_mc')) +
     (ex.say ? sayButtons(ex.say) : '') +
     promptHtml(fmtPrompt(ex.prompt)) +
     `<div class="opts">${order.map(i => `<button type="button" class="opt" data-i="${i}">${esc(ex.opts[i])}</button>`).join('')}</div>`;
@@ -106,7 +107,7 @@ R.mc = (ex, el) => {
 // typing: translate, cloze, dictation (listen), question-answer
 function typing(ex, el, label, extraTop = '') {
   el.innerHTML = header(ex, label) + extraTop + promptHtml(fmtPrompt(ex.prompt)) +
-    `<textarea class="answer" rows="${ex.rows || 2}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(ex.ph || 'Auf Deutsch tippen …')}"></textarea>`;
+    `<textarea class="answer" rows="${ex.rows || 2}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(ex.ph || t('ph_type'))}"></textarea>`;
   const ta = el.querySelector('textarea');
   ta.after(umlautBar(ta));
   ta.addEventListener('input', () => el.dispatchEvent(new Event('change')));
@@ -123,10 +124,10 @@ function typing(ex, el, label, extraTop = '') {
     },
   };
 }
-R.type = (ex, el) => typing(ex, el, ex.label || 'Schreib auf Deutsch', ex.say ? sayButtons(ex.say) : '');
-R.cloze = (ex, el) => typing({ ...ex, rows: 1, ph: ex.ph || 'Lücke ergänzen …' }, el, ex.label || 'Ergänze die Lücke');
+R.type = (ex, el) => typing(ex, el, ex.label || t('lbl_type'), ex.say ? sayButtons(ex.say) : '');
+R.cloze = (ex, el) => typing({ ...ex, rows: 1, ph: ex.ph || t('ph_cloze') }, el, ex.label || t('lbl_cloze'));
 R.dictation = (ex, el) => {
-  const r = typing({ ...ex, ph: 'Was hörst du?' }, el, ex.label || 'Hör zu und schreib', sayButtons(ex.say));
+  const r = typing({ ...ex, ph: t('ph_dict') }, el, ex.label || t('lbl_dict'), sayButtons(ex.say));
   setTimeout(() => say(ex.say), 300);
   return r;
 };
@@ -134,7 +135,7 @@ R.dictation = (ex, el) => {
 R.order = (ex, el) => {
   const words = ex.words || ex.a.replace(/[.!?]$/, '').split(' ');
   const pool = shuffle([...words, ...(ex.extra || [])].map((w, i) => ({ w, i })));
-  el.innerHTML = header(ex, ex.label || 'Bilde den Satz') + (ex.say ? sayButtons(ex.say) : '') + promptHtml(fmtPrompt(ex.prompt)) +
+  el.innerHTML = header(ex, ex.label || t('lbl_order')) + (ex.say ? sayButtons(ex.say) : '') + promptHtml(fmtPrompt(ex.prompt)) +
     `<div class="answer-line"></div><div class="tiles"></div>`;
   wireSay(el);
   const line = el.querySelector('.answer-line'), tiles = el.querySelector('.tiles');
@@ -168,7 +169,7 @@ R.order = (ex, el) => {
 R.match = (ex, el) => {
   const left = shuffle(ex.pairs.map((p, i) => ({ t: p[0], i })));
   const right = shuffle(ex.pairs.map((p, i) => ({ t: p[1], i })));
-  el.innerHTML = header({ q: ex.q || 'Finde die Paare' }, ex.label || 'Zuordnen') + `<div class="match"></div>`;
+  el.innerHTML = header({ q: ex.q || t('q_pairs') }, ex.label || t('lbl_match')) + `<div class="match"></div>`;
   const grid = el.querySelector('.match');
   let pickL = null, pickR = null, found = 0, mistakes = 0;
   const rows = Math.max(left.length, right.length);
@@ -202,16 +203,16 @@ R.match = (ex, el) => {
   }
   return {
     ready: () => found === ex.pairs.length,
-    check: () => ({ ok: mistakes === 0, soft: true, answer: mistakes ? `${mistakes} wrong tap${mistakes > 1 ? 's' : ''} — all pairs found` : '' }),
+    check: () => ({ ok: mistakes === 0, soft: true, answer: mistakes ? t('wrong_taps', mistakes) : '' }),
   };
 };
 
 R.speak = (ex, el) => {
   if (!canRecognize || !state.settings.speaking) return null; // skipped
-  el.innerHTML = header({ q: ex.q || 'Sprich den Satz' }, ex.label || 'Sprechen') +
+  el.innerHTML = header({ q: ex.q || t('q_speak') }, ex.label || t('lbl_speak')) +
     sayButtons(ex.a) + promptHtml(esc(ex.prompt || ex.a)) +
-    `<button type="button" class="mic" aria-label="Aufnehmen">🎤</button><div class="heard muted">Tippe auf das Mikrofon und sprich.</div>
-     <p class="small muted" style="text-align:center"><button type="button" class="btn ghost" data-skip>Ich kann gerade nicht sprechen</button></p>`;
+    `<button type="button" class="mic" aria-label="${t('mic_label')}">🎤</button><div class="heard muted">${t('mic_hint')}</div>
+     <p class="small muted" style="text-align:center"><button type="button" class="btn ghost" data-skip>${t('cant_speak')}</button></p>`;
   wireSay(el);
   const mic = el.querySelector('.mic'), heard = el.querySelector('.heard');
   let best = '', ok = false, skipped = false, rec = null;
@@ -233,7 +234,7 @@ R.speak = (ex, el) => {
   el.querySelector('[data-skip]').onclick = () => { skipped = true; el.dispatchEvent(new Event('submit')); };
   return {
     ready: () => !!best || skipped,
-    check: () => skipped ? { ok: true, skipped: true } : { ok, answer: ex.a, note: ok ? '' : `We heard: “${best}”` },
+    check: () => skipped ? { ok: true, skipped: true } : { ok, answer: ex.a, note: ok ? '' : t('we_heard', best) },
   };
 };
 
@@ -247,7 +248,7 @@ R.audio = (ex, el) => {
   el.appendChild(player);
   el.appendChild(wrap);
   makePlayer(ex.src, player);
-  const inner = sub({ ...ex, label: ex.label || `Hören · ${ex.track || ''}`, say: null }, wrap);
+  const inner = sub({ ...ex, label: ex.label || `${t('lbl_listen')} · ${ex.track || ''}`, say: null }, wrap);
   wrap.addEventListener('change', () => el.dispatchEvent(new Event('change')));
   wrap.addEventListener('submit', () => el.dispatchEvent(new Event('submit')));
   return inner;

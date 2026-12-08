@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { render, esc } from './exercises.js';
 import { say, stopAll, canRecognize, cacheTracks, cachedCount } from './audio.js';
 import { UNITS, PLANNED } from '../data/course.js';
+import { t, lang } from './i18n.js';
 
 const app = document.getElementById('app');
 const $ = (s, r = document) => r.querySelector(s);
@@ -22,6 +23,7 @@ const routes = {
 };
 function route() {
   stopAll();
+  applyLang();
   document.onkeydown = null;
   inLesson = false;
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
@@ -40,11 +42,11 @@ function statsBar() {
   const goal = state.settings.goal;
   const xp = todayXp();
   return `<div class="stats">
-      <span class="pill" title="Tage in Folge">🔥 ${currentStreak()} ${currentStreak() === 1 ? 'Tag' : 'Tage'}</span>
-      <span class="pill" title="Gesamt-XP">${state.xp} XP</span>
-      <span class="pill" title="Wörter zum Wiederholen">▤ ${srsDue(allWords.map(w => w.id)).length}</span>
+      <span class="pill" title="${t('streak_title')}">🔥 ${currentStreak()} ${currentStreak() === 1 ? t('day') : t('days')}</span>
+      <span class="pill" title="${t('xp_title')}">${state.xp} XP</span>
+      <span class="pill" title="${t('due_title')}">▤ ${srsDue(allWords.map(w => w.id)).length}</span>
     </div>
-    <div class="small muted">Tagesziel: ${Math.min(xp, goal)} / ${goal} XP</div>
+    <div class="small muted">${t('daily_goal')}: ${Math.min(xp, goal)} / ${goal} XP</div>
     <div class="goal"><div style="width:${Math.min(100, xp / goal * 100)}%"></div></div>`;
 }
 
@@ -55,13 +57,13 @@ function nextLessonId() {
 
 function viewHome() {
   const next = nextLessonId();
-  let html = `<h1>Netzwerk neu A1</h1>${statsBar()}`;
+  let html = `<div class="title-row"><h1>Netzwerk neu A1</h1>${langSwitch()}</div>${statsBar()}`;
   if (next) {
     const l = findLesson(next);
-    html += `<div class="card"><div class="small muted">Weiter lernen</div>
-      <b>Kapitel ${l.unit.n}: ${esc(l.title)}</b>
+    html += `<div class="card"><div class="small muted">${t('continue_learning')}</div>
+      <b>${t('chapter')} ${l.unit.n}: ${esc(l.title)}</b>
       <div class="book-ref">${esc(l.book || '')}</div>
-      <div style="margin-top:10px"><a class="btn block" href="#/lesson/${l.id}">Start</a></div></div>`;
+      <div style="margin-top:10px"><a class="btn block" href="#/lesson/${l.id}">${t('start')}</a></div></div>`;
   }
   for (const u of UNITS) {
     html += `<div class="unit-head"><span class="num">${u.n}</span><h2>${esc(u.title)}</h2></div>
@@ -72,13 +74,13 @@ function viewHome() {
       const mark = p?.done ? '✓' : l.kind === 'test' ? '★' : l.kind === 'listen' ? '♪' : i + 1;
       html += `<a class="lesson-row ${cls}" href="#/lesson/${l.id}" style="text-decoration:none;color:inherit">
         <span class="dot">${mark}</span>
-        <span class="lt"><b>${esc(l.title)}${l.kind === 'test' ? '<span class="tag">Test</span>' : ''}${l.kind === 'listen' ? '<span class="tag">Audio</span>' : ''}</b>
+        <span class="lt"><b>${esc(l.title)}${l.kind === 'test' ? `<span class="tag">${t('tag_test')}</span>` : ''}${l.kind === 'listen' ? `<span class="tag">${t('tag_audio')}</span>` : ''}</b>
         <span>${esc(l.sub || '')}${l.book ? ' · ' + esc(l.book) : ''}</span></span>
         <span class="score">${p ? p.best + '%' : ''}</span></a>`;
     });
   }
   if (PLANNED.length) {
-    html += `<h2 class="muted">Bald verfügbar</h2>`;
+    html += `<h2 class="muted">${t('coming_soon')}</h2>`;
     for (const p of PLANNED) html += `<div class="lesson-row locked"><span class="dot">${p.n}</span><span class="lt"><b>${esc(p.title)}</b><span>${esc(p.sub || '')}</span></span></div>`;
   }
   app.innerHTML = html;
@@ -104,12 +106,12 @@ function viewLesson(id) {
   let done = 0, firstTry = 0, graded = 0;
   const mistakes = new Set();
 
-  app.innerHTML = `<div class="lesson-top"><button class="x" aria-label="Beenden">✕</button>
+  app.innerHTML = `<div class="lesson-top"><button class="x" aria-label="${t('quit')}">✕</button>
       <div class="bar"><div style="width:0%"></div></div></div>
-    <div class="book-ref" style="margin:-10px 0 14px">Kapitel ${lesson.unit.n} · ${esc(lesson.title)}${lesson.book ? ' · ' + esc(lesson.book) : ''}</div>
+    <div class="book-ref" style="margin:-10px 0 14px">${t('chapter')} ${lesson.unit.n} · ${esc(lesson.title)}${lesson.book ? ' · ' + esc(lesson.book) : ''}</div>
     <div id="ex"></div>
     <div class="lesson-foot" id="foot"></div>`;
-  $('.x').onclick = () => { if (done === 0 || confirm('Lektion beenden? Dein Fortschritt in dieser Lektion geht verloren.')) { inLesson = false; location.hash = '#/'; } };
+  $('.x').onclick = () => { if (done === 0 || confirm(t('quit_confirm'))) { inLesson = false; location.hash = '#/'; } };
   const bar = $('.bar > div'), foot = $('#foot');
   let exEl = $('#ex');
 
@@ -128,7 +130,7 @@ function viewLesson(id) {
     }
     const isInfo = item.ex.t === 'info';
     foot.className = 'lesson-foot';
-    foot.innerHTML = `<button class="btn block" id="go" ${isInfo ? '' : 'disabled'}>${isInfo ? 'Weiter' : 'Prüfen'}</button>`;
+    foot.innerHTML = `<button class="btn block" id="go" ${isInfo ? '' : 'disabled'}>${isInfo ? t('next') : t('check')}</button>`;
     const go = $('#go');
     let checked = false;
     const doCheck = () => {
@@ -143,11 +145,11 @@ function viewLesson(id) {
       else { mistakes.add(item.i); queue.push({ ...item, retry: true }); }
       foot.className = 'lesson-foot ' + (r.ok ? 'ok' : 'bad');
       const tip = item.ex.tip ? `<div class="small" style="margin-top:6px">💡 ${esc(item.ex.tip)}</div>` : '';
-      const ans = r.answer ? `${r.ok ? '' : 'Richtig: '}<b>${esc(r.answer)}</b>` : '';
+      const ans = r.answer ? `${r.ok ? '' : t('correct_answer')}<b>${esc(r.answer)}</b>` : '';
       const en = item.ex.en ? `<div class="small muted">${esc(item.ex.en)}</div>` : '';
-      foot.innerHTML = `<div class="fb-title">${r.ok ? (r.note ? 'Fast perfekt!' : 'Richtig!') : 'Nicht ganz.'}</div>
+      foot.innerHTML = `<div class="fb-title">${r.ok ? (r.note ? t('almost') : t('correct')) : t('not_quite')}</div>
         <div class="fb-text">${r.ok && !r.note && !item.ex.tip && !r.soft ? '' : ans}${en}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}${tip}</div>
-        <button class="btn block" id="go">Weiter</button>`;
+        <button class="btn block" id="go">${t('next')}</button>`;
       $('#go').onclick = next2;
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     };
@@ -173,15 +175,15 @@ function viewLesson(id) {
     inLesson = false;
     const passed = lesson.kind !== 'test' || pct >= 60;
     app.innerHTML = `<div class="result">
-      <div class="small muted">Kapitel ${lesson.unit.n} · ${esc(lesson.title)}</div>
+      <div class="small muted">${t('chapter')} ${lesson.unit.n} · ${esc(lesson.title)}</div>
       <div class="big">${pct}%</div>
-      <p><b>${lesson.kind === 'test' ? (passed ? 'Test bestanden!' : 'Noch nicht bestanden. Wiederhole die Lektionen und versuch es nochmal.') : pct >= 80 ? 'Super gemacht!' : pct >= 50 ? 'Gut! Übung macht den Meister.' : 'Weiter üben, das wird!'}</b></p>
+      <p><b>${lesson.kind === 'test' ? (passed ? t('test_passed') : t('test_failed')) : pct >= 80 ? t('great') : pct >= 50 ? t('good') : t('keep_going')}</b></p>
       <div class="result-grid">
         <div class="card"><b>+${xp}</b><span class="small muted">XP</span></div>
-        <div class="card"><b>🔥 ${currentStreak()}</b><span class="small muted">Tage in Folge</span></div>
+        <div class="card"><b>🔥 ${currentStreak()}</b><span class="small muted">${t('streak_title')}</span></div>
       </div>
-      ${lesson.kind === 'test' ? '<p class="small muted">Test: 60% to pass. A1 exam pass mark is 60% too.</p>' : ''}
-      <div class="row"><a class="btn ghost" href="#/lesson/${lesson.id}">Nochmal</a><a class="btn" href="#/">Weiter</a></div>
+      ${lesson.kind === 'test' ? `<p class="small muted">${t('test_note')}</p>` : ''}
+      <div class="row"><a class="btn ghost" href="#/lesson/${lesson.id}">${t('again')}</a><a class="btn" href="#/">${t('next')}</a></div>
     </div>`;
     bar.style.width = '100%';
   }
@@ -191,16 +193,16 @@ function viewLesson(id) {
 // ---------- words / flashcards ----------
 function viewWords() {
   const due = srsDue(allWords.map(w => w.id));
-  let html = `<h1>Wörter</h1>
-    <div class="card"><b>${due.length}</b> ${due.length === 1 ? 'Wort ist' : 'Wörter sind'} heute dran.
-    <p class="small muted" style="margin:6px 0 10px">Words from lessons you've finished come back here at growing intervals (1, 2, 4, 8… days). Words you miss start again.</p>
-    <a class="btn block" href="#/review" ${due.length ? '' : 'style="pointer-events:none;opacity:.45"'}>Wiederholen</a>
-    <a class="btn ghost block" style="margin-top:8px" href="#/review/all">Alle Wörter üben</a></div>`;
+  let html = `<h1>${t('words_title')}</h1>
+    <div class="card"><b>${due.length}</b> ${due.length === 1 ? t('words_due_one') : t('words_due_many')}
+    <p class="small muted" style="margin:6px 0 10px">${t('words_expl')}</p>
+    <a class="btn block" href="#/review" ${due.length ? '' : 'style="pointer-events:none;opacity:.45"'}>${t('review')}</a>
+    <a class="btn ghost block" style="margin-top:8px" href="#/review/all">${t('practise_all')}</a></div>`;
   for (const u of UNITS) {
-    html += `<h2>Kapitel ${u.n}: ${esc(u.title)}</h2><table class="word-list">`;
+    html += `<h2>${t('chapter')} ${u.n}: ${esc(u.title)}</h2><table class="word-list">`;
     for (const w of u.words) {
       const s = state.srs[w.id];
-      html += `<tr><td><button class="speak-btn" style="padding:4px 8px;margin:0" data-say="${esc(w.de)}">🔊</button></td><td>${esc(w.de)}${w.pl ? `<div class="small muted">Pl. ${esc(w.pl)}</div>` : ''}</td><td>${esc(w.en)}</td><td class="box-badge">${s ? 'Stufe ' + s.box : ''}</td></tr>`;
+      html += `<tr><td><button class="speak-btn" style="padding:4px 8px;margin:0" data-say="${esc(w.de)}">🔊</button></td><td>${esc(w.de)}${w.pl ? `<div class="small muted">${t('plural')} ${esc(w.pl)}</div>` : ''}</td><td>${esc(w.en)}</td><td class="box-badge">${s ? t('level') + ' ' + s.box : ''}</td></tr>`;
     }
     html += `</table>`;
   }
@@ -222,19 +224,19 @@ function viewReview(arg) {
       inLesson = false;
       store.addXp(Math.max(2, right));
       save();
-      app.innerHTML = `<div class="result"><div class="big">${right}/${deck.length}</div><p><b>Wiederholung fertig!</b></p><a class="btn" href="#/words">Zurück</a></div>`;
+      app.innerHTML = `<div class="result"><div class="big">${right}/${deck.length}</div><p><b>${t('review_done')}</b></p><a class="btn" href="#/words">${t('back')}</a></div>`;
       return;
     }
     const w = deck[k];
     const deFirst = Math.random() < 0.5;
-    $('#card').innerHTML = `<div class="card flash"><div>${esc(deFirst ? w.de : w.en)}</div><div class="en" id="back" style="visibility:hidden">${esc(deFirst ? w.en : w.de)}${w.pl ? `<div class="small">Pl. ${esc(w.pl)}</div>` : ''}</div></div>
-      <p class="small muted" style="text-align:center">${deFirst ? 'What does it mean?' : 'Wie heißt das auf Deutsch? (say it in your head, with der/die/das)'}</p>`;
+    $('#card').innerHTML = `<div class="card flash"><div>${esc(deFirst ? w.de : w.en)}</div><div class="en" id="back" style="visibility:hidden">${esc(deFirst ? w.en : w.de)}${w.pl ? `<div class="small">${t('plural')} ${esc(w.pl)}</div>` : ''}</div></div>
+      <p class="small muted" style="text-align:center">${deFirst ? t('flash_meaning') : t('flash_german')}</p>`;
     if (deFirst) say(w.de);
-    $('#foot').innerHTML = `<button class="btn block" id="flip">Aufdecken</button>`;
+    $('#foot').innerHTML = `<button class="btn block" id="flip">${t('reveal')}</button>`;
     $('#flip').onclick = () => {
       $('#back').style.visibility = 'visible';
       if (!deFirst) say(w.de);
-      $('#foot').innerHTML = `<div class="row"><button class="btn danger" id="no">Wusste ich nicht</button><button class="btn" id="yes">Wusste ich</button></div>`;
+      $('#foot').innerHTML = `<div class="row"><button class="btn danger" id="no">${t('didnt_know')}</button><button class="btn" id="yes">${t('knew')}</button></div>`;
       $('#no').onclick = () => { srsGrade(w.id, false); k++; showCard(); };
       $('#yes').onclick = () => { srsGrade(w.id, true); right++; k++; showCard(); };
     };
@@ -244,9 +246,9 @@ function viewReview(arg) {
 
 // ---------- grammar ----------
 function viewGrammar() {
-  let html = `<h1>Grammatik</h1><p class="muted small">Short summaries of each chapter's grammar. The book's own overview is at the back of the Kursbuch (p. 152 ff.).</p>`;
+  let html = `<h1>${t('grammar_title')}</h1><p class="muted small">${t('grammar_intro')}</p>`;
   for (const u of UNITS) {
-    html += `<h2>Kapitel ${u.n}: ${esc(u.title)}</h2>`;
+    html += `<h2>${t('chapter')} ${u.n}: ${esc(u.title)}</h2>`;
     for (const g of u.grammar) html += `<details class="card"><summary>${esc(g.title)}</summary><div class="info-card" style="border:0;padding:6px 0 0">${g.html}</div></details>`;
   }
   app.innerHTML = html;
@@ -256,44 +258,46 @@ function viewGrammar() {
 // ---------- profile ----------
 async function viewProfile() {
   const u = store.user;
-  const st = { synced: 'Synchronisiert ✓', syncing: 'Synchronisiere …', error: 'Sync-Fehler, wird erneut versucht', offline: 'Offline' }[store.syncStatus] || '';
+  const st = (store.syncStatus ? t('sync_' + store.syncStatus) : '');
   const doneCount = Object.values(state.lessons).filter(l => l.done).length;
   const tracks = UNITS.flatMap(u => u.tracks || []);
-  app.innerHTML = `<h1>Profil</h1>
-    <div class="card">${u ? `Eingeloggt als <b>${esc(u.email)}</b><div class="small muted">${st}</div>
-      <div class="row" style="margin-top:10px"><button class="btn ghost" id="sync">Jetzt synchronisieren</button><button class="btn ghost" id="logout">Logout</button></div>`
-      : `<b>Login</b><p class="small muted">Log in to sync progress between devices and to play the book audio.</p>
-      <form id="login"><label for="em">E-Mail</label><input class="field" id="em" type="email" autocomplete="email" required>
-      <label for="pw">Passwort</label><input class="field" id="pw" type="password" autocomplete="current-password" minlength="6" required>
+  app.innerHTML = `<h1>${t('profile_title')}</h1>
+    <div class="card">${u ? `${t('logged_in_as')} <b>${esc(u.email)}</b><div class="small muted">${st}</div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="sync">${t('sync_now')}</button><button class="btn ghost" id="logout">${t('logout')}</button></div>`
+      : `<b>${t('login')}</b><p class="small muted">${t('login_expl')}</p>
+      <form id="login"><label for="em">${t('email')}</label><input class="field" id="em" type="email" autocomplete="email" required>
+      <label for="pw">${t('password')}</label><input class="field" id="pw" type="password" autocomplete="current-password" minlength="6" required>
       <div id="authmsg"></div>
-      <div class="row" style="margin-top:12px"><button class="btn" type="submit">Login</button><button class="btn ghost" type="button" id="signup">Konto erstellen</button></div></form>`}
+      <div class="row" style="margin-top:12px"><button class="btn" type="submit">${t('login')}</button><button class="btn ghost" type="button" id="signup">${t('create_account')}</button></div></form>`}
     </div>
-    <div class="card"><b>Statistik</b>
-      <div class="small" style="margin-top:6px">${state.xp} XP gesamt · ${doneCount} Lektionen fertig · 🔥 ${currentStreak()} Tage · ${Object.keys(state.srs).length} Wörter gelernt</div></div>
-    <div class="card"><b>Einstellungen</b>
-      <div class="toggle"><span>Tagesziel</span><select class="field" id="goal" style="width:auto">${[10, 20, 30, 50, 80].map(g => `<option ${g === state.settings.goal ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
-      <div class="toggle"><span>Sprechtempo der Stimme</span><select class="field" id="rate" style="width:auto">${[[0.7, 'langsam'], [0.9, 'normal'], [1.05, 'schnell']].map(([v, n]) => `<option value="${v}" ${v === state.settings.rate ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="toggle"><span>Sprechübungen (Mikrofon)${canRecognize ? '' : '<div class="small muted">Not supported in this browser</div>'}</span><input type="checkbox" id="speaking" ${state.settings.speaking ? 'checked' : ''}></div>
-      <div class="toggle"><span>Hörübungen mit Buch-Audio</span><input type="checkbox" id="listening" ${state.settings.listening ? 'checked' : ''}></div>
-      <div class="toggle"><span>Test-Stimme</span><button class="btn ghost" id="testvoice">🔊 Guten Tag!</button></div>
+    <div class="card"><b>${t('stats')}</b>
+      <div class="small" style="margin-top:6px">${t('stats_line', state.xp, doneCount, currentStreak(), Object.keys(state.srs).length)}</div></div>
+    <div class="card"><b>${t('settings')}</b>
+      <div class="toggle"><span>${t('language')}</span><select class="field" id="lang" style="width:auto"><option value="en" ${lang() === 'en' ? 'selected' : ''}>English</option><option value="de" ${lang() === 'de' ? 'selected' : ''}>Deutsch</option></select></div>
+      <div class="toggle"><span>${t('goal')}</span><select class="field" id="goal" style="width:auto">${[10, 20, 30, 50, 80].map(g => `<option ${g === state.settings.goal ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
+      <div class="toggle"><span>${t('voice_speed')}</span><select class="field" id="rate" style="width:auto">${[[0.7, t('speed_slow')], [0.9, t('speed_normal')], [1.05, t('speed_fast')]].map(([v, n]) => `<option value="${v}" ${v === state.settings.rate ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="toggle"><span>${t('speaking_ex')}${canRecognize ? '' : `<div class="small muted">${t('not_supported')}</div>`}</span><input type="checkbox" id="speaking" ${state.settings.speaking ? 'checked' : ''}></div>
+      <div class="toggle"><span>${t('listening_ex')}</span><input type="checkbox" id="listening" ${state.settings.listening ? 'checked' : ''}></div>
+      <div class="toggle"><span>${t('test_voice')}</span><button class="btn ghost" id="testvoice">🔊 Guten Tag!</button></div>
     </div>
-    <div class="card"><b>Offline-Audio</b><div class="small muted" id="offl">…</div>
-      <button class="btn ghost block" id="dl" style="margin-top:8px" ${u ? '' : 'disabled'}>Buch-Audio für offline laden</button></div>
-    <div class="card"><b>Fortschritt zurücksetzen</b><p class="small muted">Deletes all XP, lesson scores and word progress on every device.</p>
-      <button class="btn danger" id="reset">Zurücksetzen</button></div>`;
+    <div class="card"><b>${t('offline_audio')}</b><div class="small muted" id="offl">…</div>
+      <button class="btn ghost block" id="dl" style="margin-top:8px" ${u ? '' : 'disabled'}>${t('offline_btn')}</button></div>
+    <div class="card"><b>${t('reset_title')}</b><p class="small muted">${t('reset_expl')}</p>
+      <button class="btn danger" id="reset">${t('reset_btn')}</button></div>`;
 
+  $('#lang').onchange = e => { state.settings.lang = e.target.value; save(); route(); };
   $('#goal').onchange = e => { state.settings.goal = +e.target.value; save(); };
   $('#rate').onchange = e => { state.settings.rate = +e.target.value; save(); };
   $('#speaking').onchange = e => { state.settings.speaking = e.target.checked; save(); };
   $('#listening').onchange = e => { state.settings.listening = e.target.checked; save(); };
   $('#testvoice').onclick = () => say('Guten Tag! Wie geht es Ihnen?');
-  $('#reset').onclick = () => { if (confirm('Wirklich alles zurücksetzen?')) { resetProgress(); route(); } };
-  cachedCount(tracks).then(n => { const el = $('#offl'); if (el) el.textContent = `${n} von ${tracks.length} Hörtexten auf diesem Gerät gespeichert.`; });
+  $('#reset').onclick = () => { if (confirm(t('reset_confirm'))) { resetProgress(); route(); } };
+  cachedCount(tracks).then(n => { const el = $('#offl'); if (el) el.textContent = t('offline_count', n, tracks.length); });
   const dl = $('#dl');
   if (dl) dl.onclick = async () => {
     dl.disabled = true;
-    const failed = await cacheTracks(tracks, (d, t) => { $('#offl').textContent = `Lade ${d} / ${t} …`; });
-    $('#offl').textContent = failed ? `${failed} Dateien fehlgeschlagen. Nochmal versuchen.` : 'Alle Hörtexte offline verfügbar ✓';
+    const failed = await cacheTracks(tracks, (d, n) => { $('#offl').textContent = t('offline_loading', d, n); });
+    $('#offl').textContent = failed ? t('offline_failed', failed) : t('offline_done');
     dl.disabled = false;
   };
 
@@ -301,7 +305,7 @@ async function viewProfile() {
     $('#logout').onclick = async () => { const c = await getSupabase(); await c.auth.signOut(); route(); };
     $('#sync').onclick = async () => { await pull(); route(); };
   } else {
-    const msg = (t, ok) => { $('#authmsg').innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}">${esc(t)}</div>`; };
+    const msg = (txt, ok) => { $('#authmsg').innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}">${esc(txt)}</div>`; };
     $('#login').onsubmit = async e => {
       e.preventDefault();
       try {
@@ -309,7 +313,7 @@ async function viewProfile() {
         const { error } = await c.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
         if (error) return msg(error.message);
         route();
-      } catch (err) { msg('No connection to the server.'); }
+      } catch (err) { msg(t('no_connection')); }
     };
     $('#signup').onclick = async () => {
       if (!$('#login').reportValidity()) return;
@@ -317,11 +321,29 @@ async function viewProfile() {
         const c = await getSupabase();
         const { data, error } = await c.auth.signUp({ email: $('#em').value.trim(), password: $('#pw').value, options: { emailRedirectTo: location.origin + location.pathname } });
         if (error) return msg(error.message);
-        msg(data.session ? 'Konto erstellt ✓' : 'Konto erstellt. Check your email and click the confirmation link, then log in here.', true);
-      } catch (err) { msg('No connection to the server.'); }
+        msg(data.session ? t('account_created') : t('account_confirm'), true);
+      } catch (err) { msg(t('no_connection')); }
     };
   }
 }
+
+// ---------- language ----------
+function applyLang() {
+  document.documentElement.lang = lang();
+  const names = { learn: 'tab_learn', words: 'tab_words', grammar: 'tab_grammar', profile: 'tab_profile' };
+  document.querySelectorAll('.tabbar a').forEach(a => { a.lastChild.textContent = t(names[a.dataset.tab]); });
+}
+function langSwitch() {
+  return `<div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="en" class="${lang() === 'en' ? 'on' : ''}">EN</button><button type="button" data-lang="de" class="${lang() === 'de' ? 'on' : ''}">DE</button></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]');
+  if (!b || b.dataset.lang === lang()) return;
+  state.settings.lang = b.dataset.lang;
+  save();
+  route();
+});
 
 // ---------- boot ----------
 route();

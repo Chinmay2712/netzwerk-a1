@@ -1,6 +1,7 @@
 // Text-to-speech, speech recognition and book audio (private Supabase bucket, cached offline).
 import { state, getSupabase, user } from './store.js';
 import { AUDIO_BUCKET } from './config.js';
+import { t } from './i18n.js';
 
 let voice = null;
 function pickVoice() {
@@ -81,31 +82,31 @@ export function stopAll() {
 
 export function makePlayer(path, el) {
   // Renders a simple player into el. Returns nothing.
-  el.innerHTML = `<button class="speak-btn big" type="button">▶ Hörtext abspielen</button>
+  el.innerHTML = `<button class="speak-btn big" type="button">${t('play')}</button>
     <div class="small muted" data-st></div>`;
   const btn = el.querySelector('button');
   const st = el.querySelector('[data-st]');
   let audio = null, url = null;
   btn.onclick = async () => {
-    if (audio && !audio.paused) { audio.pause(); btn.textContent = '▶ Weiter abspielen'; return; }
+    if (audio && !audio.paused) { audio.pause(); btn.textContent = t('resume'); return; }
     if (!audio) {
-      st.textContent = 'Lade Audio …';
+      st.textContent = t('loading_audio');
       try { url = await bookAudioUrl(path); }
       catch (e) {
         st.textContent = e.message === 'login'
-          ? 'Log in (Profil tab) to play the book audio.'
-          : 'Could not load the audio. Check your connection.';
+          ? t('audio_login')
+          : t('audio_fail');
         return;
       }
       st.textContent = '';
       audio = new Audio(url);
-      audio.onended = () => { btn.textContent = '↺ Nochmal hören'; };
+      audio.onended = () => { btn.textContent = t('replay'); };
     }
     if (current && current !== audio) current.pause();
     current = audio;
     if (audio.ended) audio.currentTime = 0;
     await audio.play();
-    btn.textContent = '❚❚ Pause';
+    btn.textContent = t('pause');
   };
 }
 

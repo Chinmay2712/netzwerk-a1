@@ -1,9 +1,9 @@
 // Offline support: app shell cache-first, CDN stale-while-revalidate.
 // Book audio is cached separately by the app (nwa1-book-audio-v1).
-const VERSION = 'nwa1-shell-v1';
+const VERSION = 'nwa1-shell-v2';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
-  'js/app.js', 'js/store.js', 'js/audio.js', 'js/exercises.js', 'js/config.js',
+  'js/app.js', 'js/store.js', 'js/audio.js', 'js/exercises.js', 'js/config.js', 'js/i18n.js',
   'data/course.js', 'data/ch01.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
