@@ -10,6 +10,7 @@ const $ = (s, r = document) => r.querySelector(s);
 
 const allLessons = UNITS.flatMap(u => u.lessons.map(l => ({ ...l, unit: u })));
 const findLesson = id => allLessons.find(l => l.id === id);
+const unitLabel = u => u.label || `${t('chapter')} ${u.n}`;
 const allWords = UNITS.flatMap(u => u.words.map(w => ({ ...w, unit: u })));
 
 // ---------- router ----------
@@ -61,7 +62,7 @@ function viewHome() {
   if (next) {
     const l = findLesson(next);
     html += `<div class="card"><div class="small muted">${t('continue_learning')}</div>
-      <b>${t('chapter')} ${l.unit.n}: ${esc(l.title)}</b>
+      <b>${unitLabel(l.unit)}: ${esc(l.title)}</b>
       <div class="book-ref">${esc(l.book || '')}</div>
       <div style="margin-top:10px"><a class="btn block" href="#/lesson/${l.id}">${t('start')}</a></div></div>`;
   }
@@ -108,7 +109,7 @@ function viewLesson(id) {
 
   app.innerHTML = `<div class="lesson-top"><button class="x" aria-label="${t('quit')}">✕</button>
       <div class="bar"><div style="width:0%"></div></div></div>
-    <div class="book-ref" style="margin:-10px 0 14px">${t('chapter')} ${lesson.unit.n} · ${esc(lesson.title)}${lesson.book ? ' · ' + esc(lesson.book) : ''}</div>
+    <div class="book-ref" style="margin:-10px 0 14px">${unitLabel(lesson.unit)} · ${esc(lesson.title)}${lesson.book ? ' · ' + esc(lesson.book) : ''}</div>
     <div id="ex"></div>
     <div class="lesson-foot" id="foot"></div>`;
   $('.x').onclick = () => { if (done === 0 || confirm(t('quit_confirm'))) { inLesson = false; location.hash = '#/'; } };
@@ -175,7 +176,7 @@ function viewLesson(id) {
     inLesson = false;
     const passed = lesson.kind !== 'test' || pct >= 60;
     app.innerHTML = `<div class="result">
-      <div class="small muted">${t('chapter')} ${lesson.unit.n} · ${esc(lesson.title)}</div>
+      <div class="small muted">${unitLabel(lesson.unit)} · ${esc(lesson.title)}</div>
       <div class="big">${pct}%</div>
       <p><b>${lesson.kind === 'test' ? (passed ? t('test_passed') : t('test_failed')) : pct >= 80 ? t('great') : pct >= 50 ? t('good') : t('keep_going')}</b></p>
       <div class="result-grid">
@@ -199,7 +200,8 @@ function viewWords() {
     <a class="btn block" href="#/review" ${due.length ? '' : 'style="pointer-events:none;opacity:.45"'}>${t('review')}</a>
     <a class="btn ghost block" style="margin-top:8px" href="#/review/all">${t('practise_all')}</a></div>`;
   for (const u of UNITS) {
-    html += `<h2>${t('chapter')} ${u.n}: ${esc(u.title)}</h2><table class="word-list">`;
+    if (!u.words.length) continue;
+    html += `<h2>${unitLabel(u)}: ${esc(u.title)}</h2><table class="word-list">`;
     for (const w of u.words) {
       const s = state.srs[w.id];
       html += `<tr><td><button class="speak-btn" style="padding:4px 8px;margin:0" data-say="${esc(w.de)}">🔊</button></td><td>${esc(w.de)}${w.pl ? `<div class="small muted">${t('plural')} ${esc(w.pl)}</div>` : ''}</td><td>${esc(w.en)}</td><td class="box-badge">${s ? t('level') + ' ' + s.box : ''}</td></tr>`;
@@ -248,7 +250,8 @@ function viewReview(arg) {
 function viewGrammar() {
   let html = `<h1>${t('grammar_title')}</h1><p class="muted small">${t('grammar_intro')}</p>`;
   for (const u of UNITS) {
-    html += `<h2>${t('chapter')} ${u.n}: ${esc(u.title)}</h2>`;
+    if (!u.grammar.length) continue;
+    html += `<h2>${unitLabel(u)}: ${esc(u.title)}</h2>`;
     for (const g of u.grammar) html += `<details class="card"><summary>${esc(g.title)}</summary><div class="info-card" style="border:0;padding:6px 0 0">${g.html}</div></details>`;
   }
   app.innerHTML = html;
