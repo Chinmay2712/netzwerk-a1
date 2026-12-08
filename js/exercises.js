@@ -59,7 +59,7 @@ function umlautBar(input) {
   return bar;
 }
 function header(ex, label) {
-  return `<div class="q-label">${esc(label)}</div>
+  return `<div class="q-label">${esc(label)}${ex.ref ? ` <span class="ref">${esc(ex.ref)}</span>` : ''}</div>
     <p class="q">${esc(ex.q)}</p>`;
 }
 const promptHtml = p => p ? `<div class="prompt">${p}</div>` : '';
