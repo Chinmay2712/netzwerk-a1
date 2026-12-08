@@ -48,6 +48,14 @@ const CACHE = 'nwa1-book-audio-v1';
 const fakeUrl = path => new URL(`book-audio/${path}`, location.href).href;
 let current = null;
 
+// "kb/1-07.mp3" -> "kb/NWn_A1_KB_Audio_1-007.mp3" (original file names in the bucket)
+function storageName(path) {
+  const m = path.match(/^(kb|ub)\/(\d)-(\d+)\.mp3$/);
+  if (!m) return path;
+  const tag = m[1] === 'kb' ? 'KB' : 'UeB';
+  return `${m[1]}/NWn_A1_${tag}_Audio_${m[2]}-${m[3].padStart(3, '0')}.mp3`;
+}
+
 export async function bookAudioUrl(path) {
   // path like "kb/1-07.mp3"
   if ('caches' in window) {
@@ -57,7 +65,7 @@ export async function bookAudioUrl(path) {
   }
   if (!user) throw new Error('login');
   const client = await getSupabase();
-  const { data, error } = await client.storage.from(AUDIO_BUCKET).download(path);
+  const { data, error } = await client.storage.from(AUDIO_BUCKET).download(storageName(path));
   if (error || !data) throw new Error('download');
   if ('caches' in window) {
     const c = await caches.open(CACHE);
