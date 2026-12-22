@@ -128,13 +128,13 @@ export const ch07 = {
       ○ Kommst du <b>nicht</b> mit? – <b>Doch</b>, ich komme gleich.` },
     { title: 'Dative after mit', html: `
       <table><tr><th></th><th>Nominativ</th><th>mit + Dativ</th></tr>
-      <tr><td>masculine</td><td>der / ein Chef*</td><td>mit <b>dem / einem</b> Chef</td></tr>
+      <tr><td>masculine</td><td>der / ein Chef</td><td>mit <b>dem / einem</b> Chef</td></tr>
       <tr><td>neuter</td><td>das / ein Kind</td><td>mit <b>dem / einem</b> Kind</td></tr>
       <tr><td>feminine</td><td>die / eine Chefin</td><td>mit <b>der / einer</b> Chefin</td></tr>
       <tr><td>plural</td><td>die / – Freunde</td><td>mit <b>den / –</b> Freunde<b>n</b></td></tr></table>
       <b>Mit wem</b> sprichst du? – Mit dem Chef.<br>
       In the plural the noun gets an extra <b>-n</b>: die Kinder → mit den Kinder<b>n</b>. Not after -n or -s: mit den Frauen, mit den Chefs.<br>
-      * Kollege, Kunde, Nachbar and Herr add -(e)n: mit dem Kollege<b>n</b>, mit dem Nachbar<b>n</b>, mit Herr<b>n</b> Roth.` },
+      Kollege, Kunde, Nachbar and Herr also add an ending in the singular, -(e)n: mit dem Kollege<b>n</b>, mit dem Nachbar<b>n</b>, mit Herr<b>n</b> Roth.` },
     { title: 'Wohin? Wo? Woher? (places and people)', html: `
       <table><tr><th></th><th>Wohin? →</th><th>Wo? •</th><th>Woher? ←</th></tr>
       <tr><td>person</td><td><b>zum</b> Chef / <b>zur</b> Chefin</td><td><b>beim</b> Chef / <b>bei der</b> Chefin</td><td><b>vom</b> Chef / <b>von der</b> Chefin</td></tr>
@@ -291,11 +291,11 @@ export const ch07 = {
         { ref: 'KB 4c', t: 'audio', src: 'kb/2-08.mp3', track: 'KB 2.08', q: 'Word 9 (Frühstück): st or scht?', opts: ['st', 'scht'], a: 1, tip: 'Früh + Stück: st is at the start of a word part.' },
         { ref: 'KB 4c', t: 'audio', src: 'kb/2-08.mp3', track: 'KB 2.08', q: 'Word 12 (Durst): st or scht?', opts: ['st', 'scht'], a: 0 },
         { ref: 'KB 4c', t: 'mc', q: 'The rule: st at the start of a word sounds like …', opts: ['scht', 'st'], a: 0 },
-        { ref: 'ÜB 4a', t: 'audio', src: 'ub/2-06.mp3', track: 'ÜB 2.06', q: 'The maze: which three words have sch?', opts: ['Schule, Tisch, falsch', 'Schule, Essen, Kurs', 'Pause, Tisch, müssen'], a: 0 },
+        { ref: 'ÜB 4a', t: 'audio', src: 'ub/2-06.mp3', track: 'ÜB 2.06', q: 'The maze: which group has only sch words?', opts: ['Schule, Tisch, falsch', 'Schule, Essen, Kurs', 'Pause, Tisch, müssen'], a: 0 },
         { ref: 'ÜB 4a', t: 'mc', q: 'Listen. Do you hear s or sch?', say: 'zusammen', opts: ['s', 'sch'], a: 0 },
         { ref: 'ÜB 4b', t: 'audio', src: 'ub/2-07.mp3', track: 'ÜB 2.07', q: 'Pair 3 is "Stift – Test". Which word has scht?', opts: ['Stift', 'Test', 'both'], a: 0 },
         { ref: 'ÜB 4b', t: 'speak', q: 'Say the pair', a: 'Donnerstag, aufstehen' },
-        { ref: 'ÜB 4c', t: 'audio', src: 'ub/2-08.mp3', track: 'ÜB 2.08', q: 'What does Stefanie do on Saturday?', opts: ['She has a big party.', 'She visits her sons.', 'She works for an hour.'], a: 0 },
+        { ref: 'ÜB 4c', t: 'audio', src: 'ub/2-08.mp3', track: 'ÜB 2.08', q: 'What does Stefanie do on Saturday?', opts: ['She has a party.', 'She visits her sons.', 'She works for an hour.'], a: 0 },
         { ref: 'ÜB 4c', t: 'speak', q: 'Say it slowly, then fast', a: 'Meine Schwester steht am Samstag erst spät auf.' },
       ],
     },
