@@ -17,7 +17,9 @@ export const canSpeak = 'speechSynthesis' in window;
 export function say(text, slow = false) {
   if (!canSpeak) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  // word-list notation is not read out: "ein·laden (er lädt ein)", "der Koch / die Köchin", "die Kosten (Pl.)"
+  const clean = String(text).replace(/·/g, '').replace(/\([^)]*\)/g, '').replace(/\s\/\s/g, ', ').trim();
+  const u = new SpeechSynthesisUtterance(clean || text);
   u.lang = 'de-DE';
   if (voice) u.voice = voice;
   u.rate = (state.settings.rate || 0.9) * (slow ? 0.65 : 1);

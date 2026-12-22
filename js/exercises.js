@@ -2,33 +2,10 @@
 import { say, canSpeak, canRecognize, listen, makePlayer } from './audio.js';
 import { state } from './store.js';
 import { t } from './i18n.js';
+import { compare, orderOk, modelAnswer } from './compare.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-// ---- answer comparison ----
-function norm(s) {
-  return String(s)
-    .replace(/[‘’‚‛´`]/g, "'")
-    .replace(/[“”„]/g, '"')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*([,.!?;:])\s*/g, '$1 ')
-    .trim()
-    .replace(/[.!?;:,]+$/g, '')
-    .trim();
-}
-const fold = s => s.toLowerCase();
-const deUmlaut = s => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss');
-
-export function compare(input, answers) {
-  const list = Array.isArray(answers) ? answers : [answers];
-  const n = norm(input);
-  if (!n) return { ok: false };
-  for (const a of list) if (norm(a) === n) return { ok: true };
-  for (const a of list) if (fold(norm(a)) === fold(n)) return { ok: true, note: 'Watch the capital letters: ' + norm(a) };
-  for (const a of list) if (fold(deUmlaut(norm(a))) === fold(deUmlaut(n))) return { ok: true, note: 'Watch the spelling (ä ö ü ß): ' + norm(a) };
-  return { ok: false };
-}
 
 // ---- helpers ----
 function sayButtons(text) {
@@ -118,9 +95,8 @@ function typing(ex, el, label, extraTop = '') {
     ready: () => ta.value.trim().length > 0,
     check: () => {
       ta.disabled = true;
-      const r = compare(ta.value, ex.a);
-      const first = Array.isArray(ex.a) ? ex.a[0] : ex.a;
-      return { ...r, answer: first };
+      const r = compare(ta.value, ex.a, ex.re);
+      return { ...r, answer: r.model || modelAnswer(ex.a) };
     },
   };
 }
@@ -160,8 +136,7 @@ R.order = (ex, el) => {
       el.querySelectorAll('.tile').forEach(b => b.disabled = true);
       const built = chosen.map(t => t.w).join(' ');
       const answers = [ex.a, ...(ex.alt || [])];
-      const r = compare(built, answers.map(a => a.replace(/[.!?]$/, '')));
-      return { ok: r.ok && !r.note, answer: ex.a };
+      return { ok: orderOk(built, answers), answer: ex.a };
     },
   };
 };
@@ -169,7 +144,7 @@ R.order = (ex, el) => {
 R.match = (ex, el) => {
   const left = shuffle(ex.pairs.map((p, i) => ({ t: p[0], i })));
   const right = shuffle(ex.pairs.map((p, i) => ({ t: p[1], i })));
-  el.innerHTML = header({ q: ex.q || t('q_pairs') }, ex.label || t('lbl_match')) + `<div class="match"></div>`;
+  el.innerHTML = header({ ...ex, q: ex.q || t('q_pairs') }, ex.label || t('lbl_match')) + `<div class="match"></div>`;
   const grid = el.querySelector('.match');
   let pickL = null, pickR = null, found = 0, mistakes = 0;
   const rows = Math.max(left.length, right.length);
@@ -186,7 +161,7 @@ R.match = (ex, el) => {
         b.classList.add('sel');
         if (pickL && pickR) {
           const a = pickL, c = pickR; pickL = pickR = null;
-          if (a.dataset.i === c.dataset.i) {
+          if (ex.pairs.some(p => p[0] === a.textContent && p[1] === c.textContent)) {
             a.classList.replace('sel', 'right'); c.classList.replace('sel', 'right');
             setTimeout(() => { a.classList.add('gone'); c.classList.add('gone'); }, 350);
             found++;
@@ -209,14 +184,14 @@ R.match = (ex, el) => {
 
 R.speak = (ex, el) => {
   if (!canRecognize || !state.settings.speaking) return null; // skipped
-  el.innerHTML = header({ q: ex.q || t('q_speak') }, ex.label || t('lbl_speak')) +
+  el.innerHTML = header({ ...ex, q: ex.q || t('q_speak') }, ex.label || t('lbl_speak')) +
     sayButtons(ex.a) + promptHtml(esc(ex.prompt || ex.a)) +
     `<button type="button" class="mic" aria-label="${t('mic_label')}">🎤</button><div class="heard muted">${t('mic_hint')}</div>
      <p class="small muted" style="text-align:center"><button type="button" class="btn ghost" data-skip>${t('cant_speak')}</button></p>`;
   wireSay(el);
   const mic = el.querySelector('.mic'), heard = el.querySelector('.heard');
   let best = '', ok = false, skipped = false, rec = null;
-  const target = norm(ex.a).toLowerCase().replace(/[^a-zäöüß0-9 ]/g, '');
+  const target = ex.a.toLowerCase().replace(/[^a-zäöüß0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const score = s => {
     const w1 = target.split(' '), w2 = s.toLowerCase().replace(/[^a-zäöüß0-9 ]/g, '').split(' ');
     const hit = w1.filter(w => w2.includes(w)).length;

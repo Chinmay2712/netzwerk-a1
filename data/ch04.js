@@ -116,7 +116,7 @@ export const ch04 = {
     // ------------------------------------------------------------ L1 Lebensmittel (KB 1–2, ÜB 1–2)
     {
       id: 'c4-l1', title: 'Lebensmittel', sub: 'Food and shops', book: 'KB S. 44–45 · ÜB S. 46',
-      words: ['c4w01', 'c4w02', 'c4w03', 'c4w05', 'c4w06', 'c4w07', 'c4w09', 'c4w11', 'c4w12', 'c4w13', 'c4w15', 'c4w17', 'c4w18', 'c4w20', 'c4w21', 'c4w22', 'c4w23', 'c4w24', 'c4w26', 'c4w30', 'c4w38', 'c4w39', 'c4w40', 'c4w41', 'c4w42', 'c4w63'],
+      words: ['c4w01', 'c4w02', 'c4w03', 'c4w05', 'c4w06', 'c4w07', 'c4w09', 'c4w11', 'c4w12', 'c4w13', 'c4w15', 'c4w17', 'c4w18', 'c4w20', 'c4w21', 'c4w22', 'c4w23', 'c4w24', 'c4w25', 'c4w26', 'c4w30', 'c4w38', 'c4w39', 'c4w40', 'c4w41', 'c4w42', 'c4w63'],
       items: [
         T('Essen und Trinken', `<b>Frühstück:</b> das Brötchen · die Butter · die Marmelade · der Käse · das Ei · das Müsli · der Joghurt · der Tee · der Kaffee<br>
           <b>Mittagessen:</b> das Fleisch · die Kartoffeln · das Gemüse · der Salat · das Wasser · der Apfelsaft<br>
@@ -135,7 +135,7 @@ export const ch04 = {
         { ref: 'KB 2b', t: 'audio', src: 'kb/1-44.mp3', track: 'KB 1.44', type: 'type', q: 'How much is it altogether? (e.g. 3,20)', a: ['7,40', '7,40 €', '7,40 Euro', '7.40'], ph: 'Preis …' },
         { ref: 'KB 2c', t: 'mc', q: 'Where do you buy bread rolls?', opts: ['in der Bäckerei', 'in der Metzgerei', 'auf dem Markt'], a: 0 },
         { ref: 'KB 2c', t: 'mc', q: 'Where do you buy sausages and meat?', opts: ['in der Bäckerei', 'in der Metzgerei', 'im Café'], a: 1 },
-        { ref: 'KB 2c', t: 'type', q: 'Write the sentence', prompt: 'I buy vegetables at the market.', a: ['Ich kaufe Gemüse auf dem Markt.', 'Ich kaufe auf dem Markt Gemüse.'] },
+        { ref: 'KB 2c', t: 'type', q: 'Write the sentence', prompt: 'I buy vegetables at the market.', a: ['Ich kaufe [Gemüse|das Gemüse] auf dem Markt.', 'Ich kaufe auf dem Markt Gemüse.', 'Auf dem Markt kaufe ich Gemüse.', 'Gemüse kaufe ich auf dem Markt.'] },
         { ref: 'ÜB 1a', t: 'mc', q: 'Does it go in the fridge?', prompt: 'die Butter', opts: ['yes – in den Kühlschrank', 'no'], a: 0 },
         { ref: 'ÜB 1a', t: 'mc', q: 'Does it go in the fridge?', prompt: 'der Zucker', opts: ['yes – in den Kühlschrank', 'no'], a: 1 },
         { ref: 'ÜB 1b', t: 'type', q: 'Find the word in the letter row. Write it with article and plural', prompt: 'XBANANEQL', a: ['die Banane, die Bananen', 'die Banane die Bananen'], ph: 'die …, die …' },
@@ -167,7 +167,7 @@ export const ch04 = {
         { ref: 'KB 3d', t: 'cloze', q: 'Akkusativ', prompt: 'Ein Apfel kostet 50 Cent. → Ich nehme ___ Apfel.', a: ['einen'] },
         { ref: 'KB 3d', t: 'cloze', q: 'Akkusativ', prompt: 'Wir haben ___ Zucker mehr. (kein)', a: ['keinen'] },
         { ref: 'KB 3d', t: 'cloze', q: 'Akkusativ', prompt: 'Ich kaufe ___ Milch. (die)', a: ['die'], tip: 'Feminine: no change in the accusative.' },
-        { ref: 'KB 4', t: 'type', q: 'Plan the meal (example)', prompt: 'Write: We are cooking a soup. We need tomatoes and an onion.', a: ['Wir kochen eine Suppe. Wir brauchen Tomaten und eine Zwiebel.'] },
+        { ref: 'KB 4', t: 'type', q: 'Plan the meal (example)', prompt: 'Write: We are cooking a soup. We need tomatoes and an onion.', a: ['Wir kochen eine Suppe[. Wir| und wir| und] brauchen Tomaten und eine Zwiebel.'] },
         { ref: 'KB 5a', t: 'audio', src: 'kb/1-46.mp3', track: 'KB 1.46', q: 'Listen: which pair do you hear first?', opts: ['Apfel – Äpfel', 'Saft – Säfte', 'Brot – Brötchen'], a: 0 },
         { ref: 'KB 5a', t: 'speak', q: 'Listen and repeat (umlauts)', a: 'Äpfel, Säfte, Brötchen, Märkte' },
         { ref: 'KB 5b', t: 'audio', src: 'kb/1-47.mp3', track: 'KB 1.47', q: 'Which of these words from the recording has an umlaut?', opts: ['Gäste', 'Markt', 'Hobby'], a: 0 },
@@ -186,9 +186,9 @@ export const ch04 = {
         { ref: 'ÜB 4a', t: 'cloze', q: 'Nominativ or Akkusativ? Use ein', prompt: 'Ist das ___ Apfel? – Nein, das ist ___ Birne.', a: ['ein, eine', 'ein eine'], ph: 'zwei Wörter, mit Komma …' },
         { ref: 'ÜB 4a', t: 'cloze', q: 'Nominativ or Akkusativ? Use ein', prompt: 'Ich brauche noch ___ Kuchen.', a: ['einen'] },
         { ref: 'ÜB 4b', t: 'cloze', q: 'der/das/die, ein/eine or kein/keine?', prompt: 'Ich habe ___ Fisch im Kühlschrank, aber ___ Kartoffeln.', a: ['einen, keine', 'einen keine', 'den, keine'], ph: 'zwei Wörter, mit Komma …' },
-        { ref: 'ÜB 4c', t: 'type', q: 'What do you like cooking? (example)', prompt: 'Write: I like eating pasta with salad. I need tomatoes.', a: ['Ich esse gern Nudeln mit Salat. Ich brauche Tomaten.'] },
-        { ref: 'ÜB 4d', t: 'type', q: 'Answer the game question', prompt: '„Hast du einen Kuchen?" – No.', a: ['Nein, ich habe keinen Kuchen.'] },
-        { ref: 'ÜB 5a', t: 'audio', src: 'ub/1-45.mp3', track: 'ÜB 1.45', q: 'Singular ↔ plural: the plural of "Wort" is …', opts: ['Wörter', 'Worte', 'Wörte'], a: 0 },
+        { ref: 'ÜB 4c', t: 'type', q: 'What do you like cooking? (example)', prompt: 'Write: I like eating pasta with salad. I need tomatoes.', a: ['Ich esse gern [Nudeln|Pasta] mit Salat. [Ich brauche|Dafür brauche ich] Tomaten.'] },
+        { ref: 'ÜB 4d', t: 'type', q: 'Answer the game question', prompt: '„Hast du einen Kuchen?" – No.', a: ['Nein, ich habe keinen Kuchen.', 'Nein, keinen Kuchen.', 'Ich habe keinen Kuchen.'] },
+        { ref: 'ÜB 5a', t: 'audio', src: 'ub/1-45.mp3', track: 'ÜB 1.45', q: 'Singular ↔ plural: the plural of "Wort" is …', opts: ['Wörter', 'Worten', 'Wörte'], a: 0 },
         { ref: 'ÜB 5a', t: 'match', q: 'Connect the words (umlaut)', pairs: [['Saft', 'Säfte'], ['Wurst', 'Würste'], ['Koch', 'Köchin'], ['Mann', 'männlich']] },
         { ref: 'ÜB 5b', t: 'audio', src: 'ub/1-46.mp3', track: 'ÜB 1.46', q: 'Which of these words from the recording is written with ü?', opts: ['Würstchen', 'Köchin', 'Getränk'], a: 0 },
         { ref: 'ÜB 5b', t: 'speak', q: 'Listen and repeat', a: 'Brötchen, Getränk, Würstchen, Köchin' },
@@ -198,7 +198,7 @@ export const ch04 = {
     // ------------------------------------------------------------ L3 Supermarkt (KB 6, ÜB 6)
     {
       id: 'c4-l3', title: 'Einkaufen im Supermarkt', sub: 'Shopping conversations and prices', book: 'KB S. 47 · ÜB S. 49–50',
-      words: ['c4w43', 'c4w44', 'c4w45', 'c4w46', 'c4w54', 'c4w55', 'c4w56', 'c4w57', 'c4w58'],
+      words: ['c4w27', 'c4w43', 'c4w44', 'c4w45', 'c4w46', 'c4w54', 'c4w55', 'c4w56', 'c4w57', 'c4w58'],
       items: [
         T('Beim Einkaufen', `<b>Wo finde ich …?</b> – Dort rechts. · <b>Was kostet …?</b> – 1,09 Euro.<br>
           <b>Wer kommt dran?</b> – Ich, bitte. · <b>Was möchten Sie?</b> – Ich möchte 200 Gramm Käse. · <b>Sonst noch etwas?</b> · <b>Ist das alles?</b> – Ja, danke.<br>
@@ -211,7 +211,7 @@ export const ch04 = {
         { ref: 'KB 6a', t: 'audio', src: 'kb/1-52.mp3', track: 'KB 1.52', q: 'Dialogue 5: how much is it altogether?', opts: ['18,65 €', '18,35 €', '16,85 €'], a: 0 },
         { ref: 'KB 6a', t: 'mc', q: 'At the cheese counter. What does the shop assistant ask?', opts: ['Sonst noch etwas?', 'Wo finde ich Reis?', 'Können Sie wechseln?'], a: 0 },
         { ref: 'KB 6b', t: 'order', q: 'Put the dialogue in order', prompt: 'Tap the lines in the right order.', a: 'Wer kommt dran? Ich, bitte. Ich möchte 200 Gramm Schinken. Sonst noch etwas? Nein, danke. Das ist alles.', words: ['Wer kommt dran?', 'Ich, bitte. Ich möchte 200 Gramm Schinken.', 'Sonst noch etwas?', 'Nein, danke. Das ist alles.'] },
-        { ref: 'KB 6c', t: 'type', q: 'Say the price in words', prompt: '1,49 €', a: ['ein Euro neunundvierzig'] },
+        { ref: 'KB 6c', t: 'type', q: 'Say the price in words', prompt: '1,49 €', a: ['ein Euro neunundvierzig', 'einen Euro neunundvierzig'] },
         { ref: 'KB 6c', t: 'type', q: 'Say the price in words', prompt: '0,85 €', a: ['fünfundachtzig Cent'] },
         { ref: 'ÜB 6a', t: 'cloze', q: 'Kilian has bread and salad in his trolley – no cheese.', prompt: 'Kilian kauft ein Brot, ___ Salat, aber ___ Käse.', a: ['einen, keinen', 'einen keinen'], ph: 'zwei Wörter, mit Komma …' },
         { ref: 'ÜB 6b', t: 'audio', src: 'ub/1-47.mp3', track: 'ÜB 1.47', type: 'type', q: 'Ad 1: price of 100 g cheese? (cents)', a: ['99', '99 Cent', '0,99', '0,99 €'], ph: 'Preis …' },
@@ -242,7 +242,7 @@ export const ch04 = {
         { ref: 'KB 7a', t: 'audio', src: 'kb/1-54.mp3', track: 'KB 1.54', q: 'Dialogue 2: why does Lukas say no to another sausage?', opts: ['He is full.', 'He doesn\'t eat meat.', 'He doesn\'t like sausages.'], a: 0 },
         { ref: 'KB 7a', t: 'audio', src: 'kb/1-55.mp3', track: 'KB 1.55', q: 'Dialogue 3: why doesn\'t she want salad?', opts: ['She doesn\'t eat cucumbers.', 'She is full.', 'She doesn\'t eat tomatoes.'], a: 0 },
         { ref: 'KB 7b', t: 'mc', q: 'Someone says "Guten Appetit!" You answer:', opts: ['Danke, gleichfalls!', 'Prost!', 'Ich bin satt.'], a: 0 },
-        { ref: 'KB 7b', t: 'type', q: 'Say no politely: you don\'t eat fish', prompt: '○ Möchtest du noch Fisch?\n● …', a: ['Nein, danke. Ich esse keinen Fisch.', 'Nein danke, ich esse keinen Fisch.'] },
+        { ref: 'KB 7b', t: 'type', q: 'Say no politely: you don\'t eat fish', prompt: '○ Möchtest du noch Fisch?\n● …', a: ['[Nein, danke. |Nein. |Danke, aber |]Ich [esse|mag] keinen Fisch.'] },
         { ref: 'KB 7', t: 'audio', src: 'kb/1-56.mp3', track: 'KB 1.56', q: 'Gut gesagt: which expression is NOT in the recording?', opts: ['Tschüss!', 'Prost!', 'Mahlzeit!'], a: 0 },
         { ref: 'KB 8a', t: 'audio', src: 'kb/1-57.mp3', track: 'KB 1.57', q: 'Conversation 1: what does the man order?', opts: ['steak and a cola', 'fish and water', 'steak and a beer'], a: 0 },
         { ref: 'KB 8a', t: 'audio', src: 'kb/1-58.mp3', track: 'KB 1.58', q: 'Conversation 2: what does the woman like to drink?', opts: ['orange juice', 'water', 'coffee'], a: 0 },
@@ -269,7 +269,7 @@ export const ch04 = {
         { ref: 'KB 9a', t: 'mc', q: 'Same text: what does he have on weekdays in the morning?', prompt: 'Von Montag bis Freitag trinkt Herr Okafor nur schnell einen Kaffee.', opts: ['only a coffee', 'muesli', 'bread rolls and eggs'], a: 0 },
         { ref: 'KB 9a', t: 'mc', q: 'Read and answer', prompt: 'Ich bin Studentin und schlafe gern lang. Ich frühstücke nicht. Mittags esse ich eine Pizza oder einen Salat. Abends koche ich oft Nudeln. Ich mag italienisches Essen!\n\nWas mag sie?', opts: ['italienisches Essen', 'Frühstück', 'Fisch'], a: 0 },
         { ref: 'KB 9b', t: 'order', q: 'Start with the time', prompt: 'Abends / kochen / sie / oft Nudeln', a: 'Abends kocht sie oft Nudeln.', words: ['Abends', 'kocht', 'sie', 'oft', 'Nudeln.'], extra: ['kochen'] },
-        { ref: 'KB 9c', t: 'type', q: 'Write about yourself (example)', prompt: 'Write: For breakfast I eat muesli. In the evening I like eating soup.', a: ['Zum Frühstück esse ich Müsli. Abends esse ich gern Suppe.', 'Zum Frühstück esse ich Müsli. Am Abend esse ich gern Suppe.'] },
+        { ref: 'KB 9c', t: 'type', q: 'Write about yourself (example)', prompt: 'Write: For breakfast I eat muesli. In the evening I like eating soup.', a: ['Zum Frühstück esse ich Müsli. [Abends|Am Abend] esse ich gern Suppe.', 'Ich esse zum Frühstück Müsli. [Abends|Am Abend] esse ich gern Suppe.', 'Ich esse Müsli zum Frühstück. [Abends|Am Abend] esse ich gern Suppe.'] },
         { ref: 'ÜB 9a', t: 'cloze', q: 'Form of mögen', prompt: 'Lukas ___ Eis, aber keine Schokolade.', a: ['mag'] },
         { ref: 'ÜB 9a', t: 'cloze', q: 'Form of mögen', prompt: 'Welchen Saft ___ ihr?', a: ['mögt'] },
         { ref: 'ÜB 9a', t: 'cloze', q: 'Form of mögen', prompt: '___ du Käse?', a: ['Magst'] },
@@ -280,7 +280,7 @@ export const ch04 = {
         { ref: 'ÜB 9c', t: 'cloze', q: 'Dice: du + 🧀 (nehmen)', prompt: 'Du ___ den Käse.', a: ['nimmst'] },
         { ref: 'ÜB 9c', t: 'cloze', q: 'Dice: ihr + 🍰 (möchten)', prompt: 'Ihr ___ einen Kuchen.', a: ['möchtet'] },
         { ref: 'ÜB 9d', t: 'type', q: 'What do you (not) like? (example)', prompt: 'Write: I don\'t like fish.', a: ['Ich mag keinen Fisch.', 'Ich mag Fisch nicht.', 'Ich esse nicht gern Fisch.'] },
-        { t: 'speak', q: 'Say it out loud', a: 'Morgens esse ich Müsli und abends mag ich Suppe.' },
+        { t: 'speak', q: 'Say it out loud', a: 'Morgens esse ich Müsli und abends esse ich gern Suppe.' },
       ],
     },
     // ------------------------------------------------------------ L6 Wörter lernen (KB 10, ÜB 10)
@@ -320,11 +320,11 @@ export const ch04 = {
     {
       id: 'c4-l8', title: 'Das kann ich', sub: 'Self-check (ÜB p. 55)', book: 'ÜB S. 55',
       items: [
-        { ref: 'ÜB R1', t: 'type', q: 'At the bakery: you need 6 rolls', prompt: '○ Bitte? Was möchten Sie?\n● …', a: ['Ich möchte sechs Brötchen, bitte.', 'Ich möchte 6 Brötchen, bitte.', 'Sechs Brötchen, bitte.'] },
-        { ref: 'ÜB R1', t: 'type', q: 'At the bakery: ask the price of the apple cake', prompt: '● …', a: ['Was kostet der Apfelkuchen?', 'Wie viel kostet der Apfelkuchen?'] },
+        { ref: 'ÜB R1', t: 'type', q: 'At the bakery: you need 6 rolls', prompt: '○ Bitte? Was möchten Sie?\n● …', a: ['[Ich möchte |Ich hätte gern |Ich nehme |Ich brauche |][bitte |][sechs|6] Brötchen[, bitte|].', 'Guten Tag, [ich möchte |ich hätte gern |][sechs|6] Brötchen[, bitte|].'] },
+        { ref: 'ÜB R1', t: 'type', q: 'At the bakery: ask the price of the apple cake', prompt: '● …', a: ['[Und was|Was|Wie viel] kostet der Apfelkuchen?', 'Wie teuer ist der Apfelkuchen?'] },
         { ref: 'ÜB R1', t: 'mc', q: '"Sonst noch etwas?" – you have everything. You say:', opts: ['Nein, danke. Das ist alles.', 'Ja, gern.', 'Danke, gleichfalls.'], a: 0 },
         { ref: 'ÜB R2', t: 'match', q: 'At the table: match', pairs: [['Guten Appetit!', 'Danke, gleichfalls!'], ['Schmeckt\'s?', 'Ja, sehr lecker!'], ['Möchtest du noch Suppe?', 'Nein, danke, ich bin satt.']], speakLeft: false },
-        { ref: 'ÜB R3', t: 'type', q: 'Describe your eating habits (example)', prompt: 'Write: In the evening I eat bread with cheese.', a: ['Abends esse ich Brot mit Käse.', 'Am Abend esse ich Brot mit Käse.'] },
+        { ref: 'ÜB R3', t: 'type', q: 'Describe your eating habits (example)', prompt: 'Write: In the evening I eat bread with cheese.', a: ['[Abends|Am Abend] esse ich Brot mit Käse.', 'Ich esse [abends|am Abend] Brot mit Käse.'] },
         { ref: 'ÜB R3', t: 'speak', q: 'Say it', a: 'Zum Frühstück trinke ich Kaffee und esse ein Brötchen.' },
       ],
     },
@@ -351,13 +351,13 @@ export const ch04 = {
         { t: 'mc', q: 'Listen. Which price?', say: 'zwei Euro neunzehn', opts: ['2,19 €', '2,90 €', '9,12 €'], a: 0 },
         { t: 'mc', q: 'Which is right?', opts: ['500 Gramm Käse', '500 Gramms Käse'], a: 0 },
         { t: 'type', q: 'Say the price in words', prompt: '3,50 €', a: ['drei Euro fünfzig'] },
-        { t: 'type', q: 'Answer with kein', prompt: 'Möchtest du Fisch? (No, I don\'t eat fish.)', a: ['Nein, danke. Ich esse keinen Fisch.', 'Nein, ich esse keinen Fisch.'] },
+        { t: 'type', q: 'Answer with kein', prompt: 'Möchtest du Fisch? (No, I don\'t eat fish.)', a: ['[Nein, danke. |Nein. |]Ich esse keinen Fisch.'] },
         { t: 'cloze', q: 'Complete', prompt: 'Möchtest du noch Kuchen? – Nein, danke. Ich bin ___.', a: ['satt'] },
         { t: 'cloze', q: 'Complete', prompt: 'Was ___ die Äpfel? (cost)', a: ['kosten'] },
         { t: 'order', q: 'Start with the time', prompt: 'In the morning Lina eats muesli.', a: 'Morgens isst Lina Müsli.', words: ['Morgens', 'isst', 'Lina', 'Müsli.'] },
         { t: 'order', q: 'Build the sentence', prompt: 'We need a cucumber.', a: 'Wir brauchen eine Gurke.', words: ['Wir', 'brauchen', 'eine', 'Gurke.'], extra: ['einen'] },
         { t: 'dictation', q: 'Listen and write', say: 'Ich möchte ein Stück Kuchen.', a: ['Ich möchte ein Stück Kuchen.'] },
-        { t: 'mc', q: 'Read and answer', prompt: 'Zum Frühstück esse ich ein Brötchen mit Marmelade. Mittags esse ich in der Kantine. Abends mag ich Salat.\n\nWas isst die Person abends?', opts: ['Salat', 'ein Brötchen', 'Marmelade'], a: 0 },
+        { t: 'mc', q: 'Read and answer', prompt: 'Zum Frühstück esse ich ein Brötchen mit Marmelade. Mittags esse ich in der Kantine. Abends esse ich gern Salat.\n\nWas isst die Person abends?', opts: ['Salat', 'ein Brötchen', 'Marmelade'], a: 0 },
       ],
     },
   ],
